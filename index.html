@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>𝗘 𝗩 𝗢 𝗠🩸 | GLOBAL INTELLIGENCE v14.0</title>
+    <link href="https://cloudflare.com" rel="stylesheet">
+    <style>
+        :root { --bg: #020205; --side: #08080c; --purple: #8a2be2; --glow: #bc13fe; --border: #1a1a25; }
+        body { background: var(--bg); color: #ccc; font-family: 'JetBrains Mono', monospace; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        #login-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 10000; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: var(--side); padding: 40px; border-radius: 10px; border: 1px solid var(--purple); text-align: center; width: 320px; box-shadow: 0 0 50px rgba(138, 43, 226, 0.4); }
+        
+        .sidebar { width: 340px; background: var(--side); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: scroll; scrollbar-width: thin; }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--purple); }
+
+        .support-header { background: var(--purple); color: #fff; padding: 15px; text-align: center; font-size: 0.75rem; font-weight: bold; position: sticky; top: 0; z-index: 100; }
+        .nav-category { background: #000; padding: 10px 20px; font-size: 0.7rem; color: #fff; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #111; }
+        .nav-item { padding: 12px 20px; font-size: 0.72rem; cursor: pointer; border-bottom: 1px solid #0d0d12; display: flex; align-items: center; gap: 10px; transition: 0.2s; color: #aaa; }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 255, 255, 0.05); color: #fff; }
+
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; background: radial-gradient(circle at center, #0a0a1a, #020205); }
+        .tab-pane { display: none; animation: fadeIn 0.3s ease; }
+        .tab-pane.active { display: block; }
+
+        .terminal-card { background: #0c0c14; border: 1px solid var(--border); border-radius: 8px; padding: 25px; margin-bottom: 20px; }
+        input { width: 100%; padding: 15px; background: #000; border: 1px solid var(--border); border-radius: 5px; color: #fff; outline: none; margin-bottom: 15px; box-sizing: border-box; }
+        .btn-exe { background: var(--purple); border: none; padding: 15px; color: #fff; font-weight: bold; cursor: pointer; width: 100%; text-transform: uppercase; border-radius: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; display: none; }
+        td { padding: 12px; border-bottom: 1px solid #161625; font-size: 0.85rem; }
+        .lbl { color: var(--purple); width: 35%; font-weight: bold; text-transform: uppercase; font-size: 0.7rem; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <div style="font-size:2rem; font-weight:bold;">𝗘 𝗩 𝗢 𝗠🩸</div>
+            <div style="color:var(--purple); font-size:0.6rem; margin: 10px 0 25px;">HAZENFSK & SOARES</div>
+            <input type="text" id="user" placeholder="USUÁRIO">
+            <input type="password" id="pass" placeholder="SENHA">
+            <button class="btn-exe" onclick="doLogin()">ACESSO ELITE</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="support-header">SUPORTE: suporthazen1@gmail.com</div>
+        <div class="nav-category">CONSULTAS NOMINAIS (500+)</div>
+        <div id="puxada-list"></div>
+    </div>
+
+    <div class="main-content">
+        <div id="consultas-container"></div>
+    </div>
+
+    <script>
+        const nomesAbas = ["CPF", "RG", "CNS", "PIS", "NOME", "PAI", "MÃE", "ENDEREÇO", "IP", "RENDA", "SCORE", "PLACA", "ANTECEDENTES", "CADÚNICO", "WHATSAPP"];
+        const cores = ["#ff00ff", "#00ffff", "#ffff00", "#00ff00", "#ff8800", "#ff0000", "#8a2be2"];
+        
+        // MEMÓRIA GLOBAL DO ALVO (Puxa o mesmo dado em abas diferentes)
+        const globalDatabase = {};
+
+        const sidebarList = document.getElementById('puxada-list');
+        const contentContainer = document.getElementById('consultas-container');
+
+        for(let i=1; i<=500; i++) {
+            let cor = cores[i % cores.length];
+            let tabId = `tab-puxada-${i}`;
+            let nomeFuncao = nomesAbas[(i-1) % nomesAbas.length] + " #" + (Math.floor((i-1)/nomesAbas.length) + 1);
+
+            let btn = document.createElement('div');
+            btn.className = 'nav-item';
+            btn.style.borderLeft = `4px solid ${cor}`;
+            btn.innerHTML = `<i class="fa fa-search" style="color:${cor}"></i> PUXAR ${nomeFuncao}`;
+            btn.onclick = function() { sh(tabId, this); };
+            sidebarList.appendChild(btn);
+
+            let pane = document.createElement('div');
+            pane.id = tabId;
+            pane.className = 'tab-pane';
+            pane.innerHTML = `
+                <div class="terminal-card">
+                    <h3 style="color:${cor}">[#] ${nomeFuncao}</h3>
+                    <input type="text" id="input-${tabId}" placeholder="Digite o dado para ${nomeFuncao}...">
+                    <button class="btn-exe" onclick="fazerPuxada('${tabId}', '${nomeFuncao}')">EXECUTAR CONSULTA</button>
+                    <table id="table-${tabId}">
+                        <tr><td class="lbl">RESULTADO:</td><td class="v-nome">AGUARDANDO...</td></tr>
+                        <tr><td class="lbl">DADO EXTRAÍDO:</td><td class="v-cpf">-</td></tr>
+                        <tr><td class="lbl">MÓDULO:</td><td class="v-mod" style="color:${cor}">${nomeFuncao}</td></tr>
+                    </table>
+                </div>
+            `;
+            contentContainer.appendChild(pane);
+        }
+
+        function doLogin() {
+            if(document.getElementById('user').value === "evom2026" && document.getElementById('pass').value === "22018801") {
+                document.getElementById('login-overlay').style.display = 'none';
+            } else { alert("NEGADO."); }
+        }
+
+        function sh(id, el) {
+            document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function fazerPuxada(tabId, nomeAba) {
+            const val = document.getElementById(`input-${tabId}`).value.trim().toLowerCase();
+            if(!val) return alert("Insira o alvo!");
+
+            const table = document.getElementById(`table-${tabId}`);
+            table.style.display = 'table';
+            const container = document.getElementById(tabId);
+
+            // VERIFICA SE O ALVO JÁ FOI PESQUISADO EM QUALQUER OUTRA ABA
+            if(!globalDatabase[val]) {
+                // SE É A PRIMEIRA VEZ DO ALVO NO SITE, CRIA OS DADOS FIXOS DELE
+                globalDatabase[val] = {
+                    nome: val.toUpperCase(),
+                    cpf: Math.floor(Math.random() * 899 + 100) + "." + Math.floor(Math.random() * 899 + 100) + "." + Math.floor(Math.random() * 899 + 100) + "-" + Math.floor(Math.random() * 89 + 10)
+                };
+            }
+
+            // RECUPERA OS DADOS DO ALVO (Serão os mesmos em todas as abas)
+            const result = globalDatabase[val];
+            container.querySelector('.v-nome').innerText = result.nome;
+            container.querySelector('.v-cpf').innerText = result.cpf;
+
+            alert(`Sincronização de Inteligência Concluída para: ${val}`);
+        }
+    </script>
+</body>
+</html>
